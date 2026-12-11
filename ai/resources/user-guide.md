@@ -9,6 +9,8 @@ nav_order: 1
 
 The **LLM Lab** provides a secure, private workspace to interact with small to moderately sized Large Language Models (LLMs). It uses **[AnythingLLM](https://docs.anythingllm.com/)** to provide a ChatGPT-like interface where you can chat with models, upload your own documents, and create custom workspaces. Under the hood, it uses **[Ollama](https://docs.ollama.com/)** to run the LLM model directly on Roar compute nodes.
 
+For questions that apply to all ICDS AI services, such as which models to choose, privacy, and how to give feedback, see the [ICDS AI Services FAQ](faq.md).
+
 ---
 
 ## Starting an AnythingLLM Session
@@ -62,7 +64,7 @@ Workspaces are isolated environments. For example, you could have one workspace 
 6. [Start a simple chat session](#start-a-simple-chat-session) by typing in the main box (with light "Send a message") and click the ⬆️ button (with tooltip "Submit prompt message to workspace").
 
 ### Selecting an LLM Model
-1. In the upper left, click on the model name (e.g., `gemma-4-E4B-it-qat-GGUF`, `llama3.1:8b`, `muse-glimmer:30b`).  The FAQ provides [recommendations for which models to try with GPUs](#which-models-run-well-on-which-gpus)
+1. In the upper left, click on the model name (e.g., `gemma-4-E4B-it-qat-GGUF`, `llama3.1:8b`, `muse-glimmer:30b`).  The FAQ provides [recommendations for which models to try with GPUs](faq.md#which-models-run-well-on-which-gpus)
 
 2. A dropdown will appear with LLM model providers on the left.  Select "Ollama".
 3. Under Available Models for Ollama, select one of the available models from the drop-down menu on the right.  Click "Use this model".
@@ -120,7 +122,7 @@ To change the default model for your future workspaces:
 2. Navigate to **AI Providers**, **LLM**.
 3. Ensure **Ollama** is selected.
 4. Select a model from the dropdown list.  (E.g., `gemma-4`, `llama3`, `muse-glimmer`).
-5. To adjust the maximum context window size, look under Advanced Settings, and enter a specific Model context window length in tokens.  This value should not exceed the maximum context window allowed for that model.  (See [FAQ](#faq))
+5. To adjust the maximum context window size, look under Advanced Settings, and enter a specific Model context window length in tokens.  This value should not exceed the maximum context window allowed for that model.  (See [Which LLM Lab models are good for what?](faq.md#which-llm-lab-models-are-good-for-what) in the FAQ.)
 6. Click **Save changes**.
 7. Click **AnythingLLM** in the upper left to return to the list of your workspaces.
 
@@ -172,114 +174,25 @@ Other users cannot access your session, even if you share the URL.
 
 ---
 
-## FAQ
+## Troubleshooting
 
-### Choosing models and GPU combinations
+For questions about choosing models and GPUs, privacy, and how to give feedback, see the [ICDS AI Services FAQ](faq.md).
 
-#### **Which models run well on which GPUs?**
-
-| Model                                                                                 | A100 40GB | A40 48GB             | V100 32GB         | P100 16GB | CPUs |
-|:------------------------------------------------------------------------------------- | --------- | -------------------- | ----------------- | --------- | --------- |
-|[muse-glimmer:30b](https://huggingface.co/meta-models/Muse-Glimmer-30B) (Q4_K)         | ✅ Good   | ⚠️ Limited (~2.7T/s)     | ⚠️ Limited (~3.8T/s)  | 🔴 No           | 🔴 No | 
-|[llama3.1:8b Instruct](https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct) (Q4_K) | ✅ Good   | ✅ Good (~2.8T/s)     | ✅ Good (~4.9T/s)  | ⚠️ Limited           | 🔴 No | 
-|[gemma-4-31B-it-qat-GGUF](https://huggingface.co/unsloth/gemma-4-31B-it-qat-GGUF) (Q4_K_XL)|✅ Good|✅ Good|✅ Good|🔴 No|🔴 No|
-|[gemma-4-26B-A4B-it-qat-GGUF](https://huggingface.co/unsloth/gemma-4-26B-A4B-it-qat-GGUF) (Q4_K_XL)|✅ Good|✅ Good|✅ Good|🔴 No|🔴 No|
-|[gemma-4-12B-it-qat-GGUF](https://huggingface.co/unsloth/gemma-4-12B-it-qat-GGUF) (Q4_K_XL)|✅ Good|✅ Good|✅ Good|✅ Good|🔴 No|
-|[gemma-4-E4B-it-qat-GGUF](https://huggingface.co/unsloth/gemma-4-E4B-it-qat-GGUF) (Q4_K_XL)|✅ Good|✅ Good|✅ Good|✅ Good|🔴 No|
-|[RAG embedding only](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2)    | -    | -                | -              | -            | ✅ Good |
-
-Key Status Legend:
-- ✅ Good (green check mark): The model fits in the GPU's VRAM with room to spare for the stated context window.
-- ⚠️ Limited (yellow warning sign): The model fits in the GPU's VRAM, but the context window is bottlenecked strictly by the remaining VRAM footprint or the performance is slow for interactive use.
-- 🔴 No (red circle): The GPU has insufficient VRAM to load the model weights, resulting in heavy system RAM offloading and slow responses.  Not recommended.
-
-Benchmarks (tokens per second) list above are based on a single initial test and will likely be improved before long.
-
-#### **Where can I find current cost of GPU nodes?**
-See [Roar rates](https://icds.psu.edu/services/roar/details-rates/) page for current rates.
-
-
-#### **Which models are good for what?**
-
-| Model | Maximum Context Window | Inputs | Notes |
-|:------| -----------------------| ------ | ----- |
-|[muse-glimmer:30b](https://huggingface.co/meta-models/Muse-Glimmer-30B) (Q4_K)         | 131,072 | Text/images      | For reasoning | 
-|[llama3.1:8b Instruct](https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct) (Q4_K) | 131,072 | Text only        | Good for summarizing text | 
-|[gemma-4-31B-it-qat-GGUF](https://huggingface.co/unsloth/gemma-4-31B-it-qat-GGUF) (Q4_K_XL)|262,144|Text/image|Strongest performance at slower inference|
-|[gemma-4-26B-A4B-it-qat-GGUF](https://huggingface.co/unsloth/gemma-4-26B-A4B-it-qat-GGUF) (Q4_K_XL)|262,144|Text/image|Best speed / quality tradeoff for GPUs with tensor cores|
-|[gemma-4-12B-it-qat-GGUF](https://huggingface.co/unsloth/gemma-4-12B-it-qat-GGUF) (Q4_K_XL)|262,144|Text/image/audio|Medium model for local multimodal use|
-|[gemma-4-E4B-it-qat-GGUF](https://huggingface.co/unsloth/gemma-4-E4B-it-qat-GGUF) (Q4_K_XL)|128,000|Text/image/audio|Small, fast model, can be deployed on edge devices|
-|[RAG embedding only](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2)    |   256   | Text only        | Currently CPU-only  |
-
-Using a context window larger than ~16K will require explicitly setting the maximum context window length.  
-See [Managing Models](#managing-models) for instructions.
-Using a larger context window can result in slower outputs.  
-
-
-#### **Why aren't bigger models available now?**
-
-ICDS aims to order a new GPU cluster optimized for AI workflows soon.  
-The new cluster will include more GPUs with more  VRAM and allow ICDS to serve larger local open-weight models to many more users.  
-In the mean time, ICDS aims to help users develop experience working with small to medium-size open-weight models and welcomes feedback to inform future purchasing decisions.
-
-#### **Why aren't Qwen models available?**
-
-ICDS is still seeking permission to make Qwen models available to the ICDS community.  
-
-#### **I'd like a specific LLM model to be made available.**
-
-Please let us know which models you would like and your intended use case.  
-If you have a specific quantization in mind, feel free to include that information.  
-Please also let us know whether you need low latency or intend for this model to be used primarily for batch processing where a higher latency would be acceptable.
-
-### Purpose of ICDS AI-as-a-Service
-
-#### **Why is ICDS serving small to medium-size open-weight models when Penn State already has AI Studio providing access to frontier-class models?**
-
-Open weight models have many advantages.  Using open-weight models gives users more control.  For example, users can: 
-- Select from specific models trained for specific purposes.
-- Fine-tune an open-weight model on their own datasets for a specific purpose.
-- Be confident that they'll be able to reprocess data consistently years later (even if commercial offerings change).  
-- Keep data on Penn State controlled systems for greater data privacy.
-
-Additionally, local open-weight models have the potential to:
-- Have lower latency than commercial cloud services, and
-- Meet many needs more economically and more efficiently.  
-
-Through this pilot, users can begin to explore potential benefits and ICDS can gain experience to provide more robust open-weight AI-as-a-service offerings in the future.
-
-#### **Should I expect open-weight models to replace commercial AI models?**
-
-No.  It seems likely that open-weight models will continue to trail the capabilities of the latest commercial, frontier models.  
-As the gap between open and frontier models narrows, open-weight models may become more attractive, and ICDS anticipates that many users will want to use a combination of open-weight and frontier models. 
-
-
-### Troubleshooting
-
-#### **My session died unexpectedly.**
+### **My session died unexpectedly.**
 This usually happens for two reasons:
 1. **Time Limit:** Your requested Wall Time ran out.
 2. **Out of Memory (OOM):** Processing very large documents requires significant RAM. Try launching a new LLM Lab session and requesting more CPU memory (GB) in the web form.  
 
-#### **I get an "Unauthorized" error when I open the link.**
+### **I get an "Unauthorized" error when I open the link.**
 For security, you must connect to the LLM Lab by clicking the **Connect** button in the Open OnDemand dashboard. If you bookmark the URL and try to visit it later, or share it with a colleague, the security shield will block access.  
 
-#### **The response to my first prompt is slow to appear.**
+### **The response to my first prompt is slow to appear.**
 Loading the LLM model from disk into VRAM can take a few minutes.  If you submit multiple prompts to the same LLM model (without a gap of more than 5 minutes), the model will stay in VRAM and responses should start to appear more quickly.
 
 
-#### **How do I completely reset my LLM Lab?**
+### **How do I completely reset my LLM Lab?**
 If you want to wipe all your chats, workspaces, and settings to start fresh:
 1. Stop your current LLM Lab session.
 2. Open a cluster terminal.
 3. Run: `rm -rf ~/.anythingllm_storage/`
 4. Launch a new session.
-
-
-### Feedback
-
-#### **How can I provide feedback?**
-Send email to [icds@icds.psu.edu](mailto:icds@icds.psu.edu) or complete [this webform]([#feedback](https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=RY30fNs9iUOpwcEVUm61Lr6d8HgUHz5EltDgI6iOfatURFJVS0xKREdWMlQ1MzJTTTFCTU44N1JBTy4u)).
-
-#### **Why should I provide feedback?**
-The primary purpose of the pilot is to help ICDS better understand which use cases are likely to be common.  We look forward to hearing which models and features are most useful to the ICDS Community and which new models users would like to see added.

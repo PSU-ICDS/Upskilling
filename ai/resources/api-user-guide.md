@@ -27,7 +27,7 @@ The sections below cover data privacy and security, how to set up your connectio
 - [Prerequisites](#prerequisites)
 - [Setting up a coding agent](#setting-up-a-coding-agent)
 - [Using the API directly](#using-the-api-directly)
-- [FAQ](#faq)
+- [FAQ](faq.md) (the ICDS AI Services FAQ, shared across all ICDS AI services)
 
 ## Data privacy and storage
 
@@ -36,7 +36,7 @@ While Roar is approved for both Level 1 and Level 2 data, during the pilot, user
 ### Keeping data local
 
 - Because the ICDS service is preconfigured to call open-weight models hosted on Roar, your prompts and data are not sent to OpenAI, Anthropic, Google, Meta, or other third parties when using the hosted models. Please verify you are using the correct model before starting your work. In most coding agents, you can select your desired model with the `/model` command.
-- It is possible that your coding tool will query the internet when completing a task, causing some data to go outside of the Roar system. To maintain complete control of what your coding tool is doing, consider switching to a mode that asks before acting. In Claude Code, press Shift+Tab to switch to plan mode. In OpenCode, press Tab to switch to the Plan agent. To stop an agent from reaching the internet at all, see [How do I stop my coding agent from searching the web?](#how-do-i-stop-my-coding-agent-from-searching-the-web)
+- It is possible that your coding tool will query the internet when completing a task, causing some data to go outside of the Roar system. To maintain complete control of what your coding tool is doing, consider switching to a mode that asks before acting. In Claude Code, press Shift+Tab to switch to plan mode. In OpenCode, press Tab to switch to the Plan agent. To stop an agent from reaching the internet at all, see [How do I stop my coding agent from searching the web?](faq.md#how-do-i-stop-my-coding-agent-from-searching-the-web)
 
 ### Keeping your access secure
 
@@ -104,7 +104,7 @@ What the result means:
 
 Our current instructions describe using two different coding agents: OpenCode and Claude Code. If you set up a separate coding agent, please consider adding directions here or submitting them in your feedback.
 
-> **Note:** Right now, you install and configure each agent yourself, as described below. ICDS is exploring a pre-configured option (for example, a Roar module or container image) that would remove this setup step. If that would help your workflow, let us know through [the feedback options below](#how-can-i-provide-feedback).
+> **Note:** Right now, you install and configure each agent yourself, as described below. ICDS is exploring a pre-configured option (for example, a Roar module or container image) that would remove this setup step. If that would help your workflow, let us know through [the feedback options in the FAQ](faq.md#how-can-i-provide-feedback).
 
 Both setups below save your settings in the agent's **default configuration file**, so the agent uses the ICDS models every time you start it. If you already use one of these agents with another provider, the steps include making a backup copy of your existing configuration first, so you can switch back later.
 
@@ -304,7 +304,7 @@ Delete anything already in the file, paste in the following, then replace `PASTE
 
 The three `ANTHROPIC_DEFAULT_..._MODEL` lines point Claude Code's built-in model names, which it also uses for small background tasks, at the ICDS model, so those requests do not fail.
 
-> **Long sessions with gpt-oss-20b:** The last setting stops Claude Code from guessing a context window (how much conversation the model can hold at once) for models it does not recognize. gpt-oss-20b holds about half as much as Laguna-XS-2.1 (see [Which models are good for what?](#which-models-are-good-for-what)). In a long session with gpt-oss-20b, type `/compact` to summarize the conversation so far, or `/clear` to start fresh, before it runs out of room.
+> **Long sessions with gpt-oss-20b:** The last setting stops Claude Code from guessing a context window (how much conversation the model can hold at once) for models it does not recognize. gpt-oss-20b holds about half as much as Laguna-XS-2.1 (see [Which API models are good for what?](faq.md#which-api-models-are-good-for-what)). In a long session with gpt-oss-20b, type `/compact` to summarize the conversation so far, or `/clear` to start fresh, before it runs out of room.
 
 Save the file. In nano: press Ctrl+O, then Enter to save, then Ctrl+X to exit. In Notepad: File > Save.
 
@@ -404,92 +404,4 @@ response = client.chat.completions.create(
 print(response.choices[0].message.content)
 ```
 
-This example reads your key from an environment variable named `ICDS_API_KEY`, so the key never appears in your code. Set the variable in the same terminal before you run the script: on macOS / Linux, `export ICDS_API_KEY="PASTE-YOUR-API-KEY-HERE"`; in PowerShell, `$env:ICDS_API_KEY = "PASTE-YOUR-API-KEY-HERE"`. To use a different model, change `model` to that model's name — for example, `"gpt-oss-20b"`. See [Which models are good for what?](#which-models-are-good-for-what) for the full, current list.
-
-## FAQ
-
-### Choosing models
-
-#### Which models are good for what?
-
-These models are available through the API:
-
-| Model | Maximum Context Window | Inputs | Notes |
-|:------|-----------------------:|:-------|:------|
-| [Laguna-XS-2.1](https://huggingface.co/poolside/Laguna-XS-2.1) | 262,144 | Text only | Default model. Made by Poolside for software engineering and agentic coding. |
-| [gpt-oss-20b](https://huggingface.co/openai/gpt-oss-20b) | 131,072 | Text only | OpenAI open-weight reasoning model with support for tool use. |
-
-#### Why aren't bigger models available now?
-
-ICDS aims to order a new graphics processing unit (GPU) cluster optimized for AI workflows soon. The new cluster will include more GPUs with more video memory (VRAM) and allow ICDS to serve larger local open-weight models to many more users. In the meantime, ICDS aims to help users develop experience working with small to medium-size open-weight models and welcomes feedback to inform future purchasing decisions.
-
-#### Why aren't Qwen models available?
-
-ICDS is still seeking permission to make Qwen models available to the ICDS community.
-
-#### How can I request a specific model?
-
-Please let us know through [the feedback options below](#how-can-i-provide-feedback) which models you would like and your intended use case. If you have a specific quantization in mind, feel free to include that information. Please also let us know whether you need low latency or intend for this model to be used primarily for batch processing where a higher latency would be acceptable.
-
-### Privacy and security
-
-#### How do I stop my coding agent from searching the web?
-
-Both agents can be configured to block their web search and web fetch tools entirely, so they cannot send any data off of Roar, even by accident.
-
-**Claude Code:** add a `permissions` block to `~/.claude/settings.json` (see [Step 2: Configure Claude Code for ICDS](#step-2-configure-claude-code-for-icds)):
-
-```json
-{
-  "permissions": {
-    "deny": ["WebSearch", "WebFetch"]
-  }
-}
-```
-
-**OpenCode:** add a `tools` and `permission` block to `~/.config/opencode/opencode.json` (see [Step 2: Configure OpenCode for ICDS](#step-2-configure-opencode-for-icds)):
-
-```json
-{
-  "tools": {
-    "websearch": false
-  },
-  "permission": {
-    "websearch": "deny"
-  }
-}
-```
-
-In both cases, merge these keys into your existing configuration file rather than replacing the whole file, so you keep the ICDS provider and model settings from the setup steps above.
-
-### Purpose of ICDS AI-as-a-Service
-
-#### Why is ICDS serving small to medium-size open-weight models when Penn State already has AI Studio providing access to frontier-class models?
-
-Open-weight models have many advantages. Using open-weight models gives users more control. For example, users can:
-
-- Select from specific models trained for specific purposes.
-- Fine-tune an open-weight model on their own datasets for a specific purpose.
-- Be confident that they'll be able to reprocess data consistently years later (even if commercial offerings change).
-- Keep data on Penn State controlled systems for greater data privacy.
-
-Additionally, local open-weight models have the potential to:
-
-- Have lower latency than commercial cloud services, and
-- Meet many needs more economically and more efficiently.
-
-Through this pilot, users can begin to explore these potential benefits, and ICDS can gain experience that will inform more robust open-weight AI-as-a-service offerings in the future.
-
-#### Should I expect open-weight models to replace commercial AI models?
-
-No. It seems likely that open-weight models will continue to trail the capabilities of the latest commercial, frontier models. As the gap between open and frontier models narrows, open-weight models may become more attractive, and ICDS anticipates that many users will want to use a combination of open-weight and frontier models.
-
-### Feedback
-
-#### How can I provide feedback?
-
-Send email to [icds@psu.edu](mailto:icds@psu.edu) or complete [the ICDS AI feedback form](https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=RY30fNs9iUOpwcEVUm61Lr6d8HgUHz5EltDgI6iOfatURFJVS0xKREdWMlQ1MzJTTTFCTU44N1JBTy4u).
-
-#### Why should I provide feedback?
-
-The primary purpose of the pilot is to help ICDS better understand which use cases are likely to be common. Let us know which models and features are most useful to you, and which new models you would like to see added.
+This example reads your key from an environment variable named `ICDS_API_KEY`, so the key never appears in your code. Set the variable in the same terminal before you run the script: on macOS / Linux, `export ICDS_API_KEY="PASTE-YOUR-API-KEY-HERE"`; in PowerShell, `$env:ICDS_API_KEY = "PASTE-YOUR-API-KEY-HERE"`. To use a different model, change `model` to that model's name — for example, `"gpt-oss-20b"`. See [Which API models are good for what?](faq.md#which-api-models-are-good-for-what) for the full, current list.
